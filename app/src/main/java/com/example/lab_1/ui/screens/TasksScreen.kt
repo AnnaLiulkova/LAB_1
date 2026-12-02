@@ -121,6 +121,16 @@ fun TasksScreen(
         }
 
         Button(
+            onClick = { viewModel.loadDataFromApiToDb() },
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = 8.dp)
+                .height(48.dp)
+        ) {
+            Text("Load from API", fontSize = 15.sp)
+        }
+
+        Button(
             onClick = onNavigateToDetails,
             modifier = Modifier
                 .fillMaxWidth()

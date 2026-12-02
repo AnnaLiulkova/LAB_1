@@ -1,5 +1,6 @@
 package com.example.lab_1.repository
 
+import com.example.lab_1.api.AppRetrofitApi
 import com.example.lab_1.model.HorizontalList
 import com.example.lab_1.model.MyListable
 import com.example.lab_1.model.Priority
@@ -7,11 +8,13 @@ import com.example.lab_1.model.Project
 import com.example.lab_1.model.Task
 import com.example.lab_1.model.TaskStatus
 import com.example.lab_1.dao.AppDao
+import com.example.lab_1.dto.TaskRetrofitDto
 import com.example.lab_1.util.toDomain
 import com.example.lab_1.util.toEntity
 
 class AppRepositoryImpl(
-    private val appDao: AppDao
+    private val appDao: AppDao,
+    private val appRetrofitApi: AppRetrofitApi
 ) : AppRepository {
 
     private val myProjectList: List<Project> = listOf(
@@ -77,6 +80,11 @@ class AppRepositoryImpl(
     override suspend fun clearAllData() {
         appDao.delAllTasks()
         appDao.delAllProjects()
+    }
+
+    override suspend fun loadTasksFromApi(): List<TaskRetrofitDto> {
+        val response = appRetrofitApi.getTasks()
+        return if (response.isSuccessful) response.body()?.todos ?: emptyList() else emptyList()
     }
 
     override fun getLocalProjects(): List<Project> = myProjectList

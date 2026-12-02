@@ -1,5 +1,6 @@
 package com.example.lab_1.repository
 
+import com.example.lab_1.dto.TaskRetrofitDto
 import com.example.lab_1.model.MyListable
 import com.example.lab_1.model.Project
 import com.example.lab_1.model.Task
@@ -15,6 +16,8 @@ interface AppRepository {
     suspend fun deleteProject(project: Project)
     suspend fun deleteTask(task: Task)
     suspend fun clearAllData()
+
+    suspend fun loadTasksFromApi(): List<TaskRetrofitDto>
 
     fun getLocalProjects(): List<Project>
     fun getLocalTasks(): List<Task>

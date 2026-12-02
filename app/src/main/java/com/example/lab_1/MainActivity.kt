@@ -32,6 +32,8 @@ import com.example.lab_1.ui.screens.ScheduleScreen
 import com.example.lab_1.ui.theme.LAB_1Theme
 import com.example.lab_1.ui.viewmodels.TasksViewModel
 import  com.example.lab_1.AppLab1
+import com.example.lab_1.api.AppRetrofitApi
+import com.example.lab_1.api.AppRetrofitClient
 import com.example.lab_1.db.AppDataBase
 import com.example.lab_1.repository.AppRepository
 import com.example.lab_1.repository.AppRepositoryImpl
@@ -41,11 +43,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val db = AppDataBase.getDatabase(applicationContext)
-        val appRepository = AppRepositoryImpl(db.appDao())
         setContent {
             LAB_1Theme {
-                LAB_1App(appRepository)
+                LAB_1App((application as AppLab1).appRepository)
             }
         }
     }

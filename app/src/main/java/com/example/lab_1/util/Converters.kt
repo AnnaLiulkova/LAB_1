@@ -7,6 +7,7 @@ import com.example.lab_1.model.Priority
 import com.example.lab_1.model.Project
 import com.example.lab_1.model.Task
 import com.example.lab_1.model.TaskStatus
+import com.example.lab_1.dto.TaskRetrofitDto
 
 fun Project.toEntity() = ProjectEntity(
     name = this.name,
@@ -36,4 +37,13 @@ fun TaskWithProject.toDomain() = Task(
     status = TaskStatus.valueOf(this.taskEntity.status),
     project = this.projectEntity?.toDomain(),
     id = this.taskEntity.id
+)
+
+fun TaskRetrofitDto.toDomain(project: Project?) = Task(
+    title = this.todo,
+    priority = Priority.entries[this.id % Priority.entries.size],
+    deadline = "${10 + (this.id % 20)}/12/2026",
+    status = if (this.completed) TaskStatus.Completed else TaskStatus.Pending,
+    project = project,
+    id = this.id
 )

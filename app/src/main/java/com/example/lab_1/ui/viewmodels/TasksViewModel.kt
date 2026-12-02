@@ -14,6 +14,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.lab_1.model.Project
 import com.example.lab_1.model.Task
 import com.example.lab_1.model.TaskStatus
+import com.example.lab_1.util.toDomain
 import kotlinx.coroutines.launch
 
 class TasksViewModel(private val appRepository: AppRepository) : ViewModel() {
@@ -91,6 +92,25 @@ class TasksViewModel(private val appRepository: AppRepository) : ViewModel() {
             }
             appRepository.updateTaskInDb(task.copy(status = nextStatus))
             getAllData()
+        }
+    }
+
+    fun loadDataFromApiToDb() {
+        viewModelScope.launch {
+            try {
+                val tasksDto = appRepository.loadTasksFromApi()
+                if (tasksDto.isEmpty()) return@launch
+                val projects = appRepository.getLocalProjects()
+                appRepository.addProjectsToDb(projects)
+                val tasks = tasksDto.mapIndexed { index, dto ->
+                    dto.toDomain(project = projects[index % projects.size])
+                }
+                appRepository.addTasksToDb(tasks)
+
+                getAllData()
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
         }
     }
 }
