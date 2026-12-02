@@ -3,6 +3,7 @@ package com.example.lab_1.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -35,7 +36,9 @@ fun ProjectHorizontalCard(
         )
     ) {
         Column(
-            modifier = Modifier.padding(10.dp),
+            modifier = Modifier
+            .fillMaxWidth()
+            .padding(10.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Box(
@@ -47,7 +50,8 @@ fun ProjectHorizontalCard(
                 Text(
                     text = project.id.toString(),
                     color = MaterialTheme.colorScheme.onPrimary,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center,
                 )
             }
             Text(

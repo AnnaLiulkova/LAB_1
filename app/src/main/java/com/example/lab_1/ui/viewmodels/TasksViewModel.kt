@@ -5,14 +5,18 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.example.lab_1.model.MyListable
-import com.example.lab_1.ui.navigation.TasksScreen
+import com.example.lab_1.ui.navigation.TasksSubScreen
 import com.example.lab_1.repository.AppRepository
-import com.example.lab_1.repository.AppRepositoryImpl
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
+import androidx.lifecycle.viewModelScope
+import com.example.lab_1.model.Project
+import com.example.lab_1.model.Task
+import com.example.lab_1.model.TaskStatus
+import kotlinx.coroutines.launch
 
-class TasksViewModel(appRepository: AppRepository = AppRepositoryImpl()) : ViewModel() {
+class TasksViewModel(private val appRepository: AppRepository) : ViewModel() {
     var taskStatus = mutableStateOf("Status: Pending")
         private set
 
@@ -24,10 +28,10 @@ class TasksViewModel(appRepository: AppRepository = AppRepositoryImpl()) : ViewM
         taskStatus.value = "Status: Canceled"
     }
 
-    val tasksbackStack: StateFlow<List<TasksScreen>>
-        field = MutableStateFlow<List<TasksScreen>>(listOf(TasksScreen.Main))
+    val tasksbackStack: StateFlow<List<TasksSubScreen>>
+        field = MutableStateFlow<List<TasksSubScreen>>(listOf(TasksSubScreen.Main))
 
-    fun navigateTo(screen: TasksScreen) {
+    fun navigateTo(screen: TasksSubScreen) {
         tasksbackStack.update { currentStack ->
             currentStack + screen
         }
@@ -44,5 +48,49 @@ class TasksViewModel(appRepository: AppRepository = AppRepositoryImpl()) : ViewM
     }
 
     val appLiveList: LiveData<List<MyListable>>
-        field = MutableLiveData(appRepository.getList())
+        field = MutableLiveData(emptyList())
+    suspend fun getAllData() {
+        appLiveList.postValue(appRepository.getAllDataFromDb())
+    }
+
+    fun addAllLocalData() {
+        viewModelScope.launch {
+            appRepository.addProjectsToDb(appRepository.getLocalProjects())
+            appRepository.addTasksToDb(appRepository.getLocalTasks())
+            getAllData()
+        }
+    }
+
+    fun clearDataInDb() {
+        viewModelScope.launch {
+            appRepository.clearAllData()
+            getAllData()
+        }
+    }
+
+    fun deleteProject(project: Project) {
+        viewModelScope.launch {
+            appRepository.deleteProject(project)
+            getAllData()
+        }
+    }
+
+    fun deleteTask(task: Task) {
+        viewModelScope.launch {
+            appRepository.deleteTask(task)
+            getAllData()
+        }
+    }
+
+    fun toggleTaskStatus(task: Task) {
+        viewModelScope.launch {
+            val nextStatus = when (task.status) {
+                TaskStatus.Pending -> TaskStatus.Completed
+                TaskStatus.Completed -> TaskStatus.Canceled
+                TaskStatus.Canceled -> TaskStatus.Pending
+            }
+            appRepository.updateTaskInDb(task.copy(status = nextStatus))
+            getAllData()
+        }
+    }
 }

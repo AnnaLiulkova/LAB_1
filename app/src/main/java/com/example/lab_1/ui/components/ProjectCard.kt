@@ -28,7 +28,9 @@ import com.example.lab_1.ui.theme.LAB_1Theme
 fun ProjectCard(
     project: Project,
     modifier: Modifier = Modifier,
-    onClick: () -> Unit = {}
+    onClick: () -> Unit = {},
+    showDelBtn: Boolean = true,
+    onDelBtnClick: () -> Unit = {}
 ) {
     Card(
         onClick = onClick,
@@ -75,6 +77,11 @@ fun ProjectCard(
                     color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.8f),
                     modifier = Modifier.padding(top = 4.dp)
                 )
+            }
+
+            if (showDelBtn) {
+                Spacer(modifier = Modifier.width(12.dp))
+                DeleteButton(onDelBtnClick)
             }
         }
     }

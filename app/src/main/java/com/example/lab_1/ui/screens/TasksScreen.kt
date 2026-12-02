@@ -17,6 +17,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
@@ -41,6 +42,11 @@ fun TasksScreen(
     onNavigateToDetails: () -> Unit
 ) {
     val appList by viewModel.appLiveList.observeAsState(emptyList())
+
+    LaunchedEffect(Unit) {
+        viewModel.getAllData()
+    }
+
     Column(
         modifier = modifier.fillMaxSize().padding(16.dp),
         horizontalAlignment = Alignment.Start,
@@ -50,6 +56,9 @@ fun TasksScreen(
             text = viewModel.taskStatus.value ,
             modifier = Modifier.padding(bottom = 24.dp)
         )
+        LaunchedEffect(Unit) {
+            viewModel.getAllData()
+        }
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -69,8 +78,15 @@ fun TasksScreen(
                     }"
                 }) { item ->
                 when (item) {
-                    is Project-> ProjectCard(project = item)
-                    is Task -> TaskCard(task = item)
+                    is Project -> ProjectCard(
+                        project = item,
+                        onDelBtnClick = { viewModel.deleteProject(item) }
+                    )
+                    is Task -> TaskCard(
+                        task = item,
+                        onClick = { viewModel.toggleTaskStatus(item) },
+                        onDelBtnClick = { viewModel.deleteTask(item) }
+                    )
                     is HorizontalList -> HorizontalItem(item)
                 }
             }
@@ -82,23 +98,25 @@ fun TasksScreen(
             Button(
                 onClick = {
                     viewModel.completeTask()
+                    viewModel.addAllLocalData()
                 },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Green),
                 modifier = Modifier.weight(1f).height(55.dp)
             ) {
-                Text("Done", fontSize = 16.sp)
+                Text("Load Data", fontSize = 16.sp)
             }
 
             Button(
                 onClick = {
                     viewModel.resetTask()
+                    viewModel.clearDataInDb()
                 },
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Red),
                 modifier = Modifier.weight(1f).height(55.dp)
             ) {
-                Text("Cancel", fontSize = 16.sp)
+                Text("Clear DB", fontSize = 16.sp)
             }
         }
 

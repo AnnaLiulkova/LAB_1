@@ -22,27 +22,38 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.lab_1.ui.navigation.TasksNavDisplay
 import com.example.lab_1.ui.screens.ProgressScreen
 import com.example.lab_1.ui.screens.TasksScreen
 import com.example.lab_1.ui.screens.ScheduleScreen
 import com.example.lab_1.ui.theme.LAB_1Theme
+import com.example.lab_1.ui.viewmodels.TasksViewModel
+import  com.example.lab_1.AppLab1
+import com.example.lab_1.db.AppDataBase
+import com.example.lab_1.repository.AppRepository
+import com.example.lab_1.repository.AppRepositoryImpl
+
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val db = AppDataBase.getDatabase(applicationContext)
+        val appRepository = AppRepositoryImpl(db.appDao())
         setContent {
             LAB_1Theme {
-                LAB_1App()
+                LAB_1App(appRepository)
             }
         }
     }
 }
 
-@PreviewScreenSizes
+//@PreviewScreenSizes
 @Composable
-fun LAB_1App() {
+fun LAB_1App(appRepository: AppRepository) {
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.SCHEDULE) }
 
     NavigationSuiteScaffold(
@@ -64,12 +75,21 @@ fun LAB_1App() {
         }
     ) {
         Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+            val tasksViewModel: TasksViewModel = viewModel(
+                factory = viewModelFactory {
+                    initializer {
+                        TasksViewModel(appRepository)
+                    }
+                }
+            )
+
             when(currentDestination){
                 AppDestinations.SCHEDULE -> ScheduleScreen(
                     modifier = Modifier.padding(innerPadding),
                 )
                 AppDestinations.TASKS -> TasksNavDisplay(
                     modifier = Modifier.padding(innerPadding),
+                    viewModel = tasksViewModel
                 )
                 AppDestinations.PROGRESS -> ProgressScreen(
                     modifier = Modifier.padding(innerPadding),

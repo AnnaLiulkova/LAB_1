@@ -21,22 +21,22 @@ fun TasksNavDisplay(modifier: Modifier, viewModel: TasksViewModel = viewModel())
         backStack = backStack,
         onBack = { viewModel.navigateBack() },
         entryProvider = entryProvider {
-            entry<TasksScreen.Main> {
+            entry<TasksSubScreen.Main> {
                 TasksScreen(
                     modifier = modifier,
                     viewModel = viewModel,
-                    onNavigateToDetails = { viewModel.navigateTo(TasksScreen.Details) }
+                    onNavigateToDetails = { viewModel.navigateTo(TasksSubScreen.Details) }
                 )
             }
 
-            entry<TasksScreen.Details> {
+            entry<TasksSubScreen.Details> {
                 TasksDetailsSubScreen(
                     onBackClick = { viewModel.navigateBack() },
-                    onNavigateToEdit = { viewModel.navigateTo(TasksScreen.Edit) }
+                    onNavigateToEdit = { viewModel.navigateTo(TasksSubScreen.Edit) }
                 )
             }
 
-            entry<TasksScreen.Edit> {
+            entry<TasksSubScreen.Edit> {
                 TasksEditSubScreen(
                     onBackClick = { viewModel.navigateBack() }
                 )

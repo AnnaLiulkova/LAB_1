@@ -3,13 +3,14 @@ package com.example.lab_1.ui.navigation
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 
-sealed interface TasksScreen : NavKey {
+sealed interface TasksSubScreen : NavKey {
     @Serializable
-    data object Main : TasksScreen
+    data object Main : TasksSubScreen
 
     @Serializable
-    data object Details : TasksScreen
+    data object Details : TasksSubScreen
 
     @Serializable
-    data object Edit : TasksScreen
+    data object Edit : TasksSubScreen
 }
+

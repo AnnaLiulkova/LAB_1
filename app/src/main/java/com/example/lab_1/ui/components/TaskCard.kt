@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -36,7 +37,8 @@ fun TaskCard(
     task: Task,
     modifier: Modifier = Modifier,
     isSelected: Boolean = false,
-    onClick: () -> Unit = {}
+    onClick: () -> Unit = {},
+    onDelBtnClick: () -> Unit = {}
 ) {
     val statusColor = when (task.status) {
         TaskStatus.Pending -> MaterialTheme.colorScheme.outline
@@ -87,6 +89,8 @@ fun TaskCard(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
                     )
                 }
+                Spacer(modifier = Modifier.width(8.dp))
+                DeleteButton(onDelBtnClick = onDelBtnClick)
             }
 
             Spacer(modifier = Modifier.height(8.dp))
